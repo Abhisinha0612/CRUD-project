@@ -19,12 +19,34 @@ def Readfolder():
 
 def createfile():
     try:
-        Readfileandfolder()
-        name=input("Please enter the name of the file you want to create: ")
         if folder_name != "":
-            p = Path(folder_name) / name
+            p_folder = Path(folder_name)
         else:
-            p = Path(name)
+            p_folder = Path('')
+
+        print("Where do you want to create the file?\n1. In this folder\n2. Switch to a subfolder")
+        choice = input("Please tell your response: ").lower().replace(" ", "")
+
+        if choice == "2" or choice == "switch" or choice == "subfolder" or choice=="switchtoafolder":
+            print("Available folders:-")
+            for item in p_folder.iterdir():
+                if item.is_dir():
+                    print(item.name)
+            sub_folder = input("Which subfolder do you want to go into?: ")
+            if sub_folder == "" or not ((p_folder / sub_folder).exists() and (p_folder / sub_folder).is_dir()):
+                print("Sorry, that folder does not exist!")
+                return
+            p_folder = p_folder / sub_folder
+        elif choice != "1" or choice != "inthisfolder" or choice!="inthis":
+            print("Invalid response!")
+            return
+
+        print("These are the files and folders in this folder:-")
+        for item in p_folder.iterdir():
+            print(item.name)
+
+        name=input("Please enter the name of the file you want to create: ")
+        p = p_folder / name
         if not p.exists():
             fs=open(p, 'w')
             data=input("Please enter the data you want to write in the file: ")
@@ -36,15 +58,54 @@ def createfile():
     except Exception as e:
         print(f"there is an eroor as {e}")
 
+def choose_folder(action):
+    if folder_name != "":
+        p_folder = Path(folder_name)
+    else:
+        p_folder = Path('')
+
+    while True:
+        has_subfolder = False
+        for item in p_folder.iterdir():
+            if item.is_dir() and item.name != ".git":
+                has_subfolder = True
+        if has_subfolder == False:
+            break
+
+        print(f"Where do you want to {action} the file?\n1. In this folder\n2. Switch to a subfolder")
+        choice = input("Please tell your response: ").lower().replace(" ", "")
+
+        if choice == "1" or choice == "inthisfolder" or choice=="inthis":
+            break
+        elif choice == "2" or choice == "switch" or choice == "subfolder":
+            print("Available folders:-")
+            for item in p_folder.iterdir():
+                if item.is_dir() and item.name != ".git":
+                    print(item.name)
+            sub_folder = input("Which subfolder do you want to go into?: ")
+            if sub_folder == "" or not ((p_folder / sub_folder).exists() and (p_folder / sub_folder).is_dir()):
+                print("Sorry, that folder does not exist!")
+                return None
+            p_folder = p_folder / sub_folder
+        else:
+            print("Invalid response!")
+            return None
+
+    return p_folder
+
 def Read():
     try:
-        print("These are the files and folders in the current directory:-")
-        Readfileandfolder()
+        p_folder = choose_folder("read")
+        if p_folder == None:
+            return
+
+        print("These are the files and folders in this folder:-")
+        for item in p_folder.iterdir():
+            if item.name != ".git":
+                print(item.name)
+
         read_file=input("Please enter the name of the file you want to read: ")
-        if folder_name != "":
-         p = Path(folder_name) / read_file
-        else:
-         p = Path(read_file)
+        p = p_folder / read_file
         if p.exists() and p.is_file():
             opeen=open(p, 'r')
             data=opeen.read()
@@ -58,23 +119,24 @@ def Read():
 
 def updating_a_file():
     try:
-        print("These are the files and folders in the current directory:-")
-        Readfileandfolder()
+        p_folder = choose_folder("update")
+        if p_folder == None:
+            return
+
+        print("These are the files and folders in this folder:-")
+        for item in p_folder.iterdir():
+            if item.name != ".git":
+                print(item.name)
+
         name=input("Please enter the name of the file you want to update: ")
-        if folder_name != "":
-         p = Path(folder_name) / name
-        else:
-         p = Path(name)
+        p = p_folder / name
         if p.exists() and p.is_file():
             print("What do u want to update:\n1. Changing the name of your file :-\n2. overwritting the data of your file\n3. Appending some data in your file")
             response=input("Please tell your response:").lower().replace(" ","")
         
             if response=="1" or  response=="create" or  response=="createafile" or  response=="changingthenameofyourfile":
              name2=input("What is the name which you want to keep for your new file")
-             if folder_name != "":
-                p2 = Path(folder_name) / name2
-             else:
-                p2 = Path(name2)
+             p2 = p_folder / name2
              p.rename(p2)
              print("Name updated successfully")
 
@@ -102,12 +164,17 @@ def updating_a_file():
         
 def deleting_a_file():
     try:
-        Readfileandfolder()
-        name=input("Which file do you want to delete")
-        if folder_name != "":
-            p = Path(folder_name) / name
-        else:
-            p = Path(name)
+        p_folder = choose_folder("delete")
+        if p_folder == None:
+            return
+
+        print("These are the files and folders in this folder:-")
+        for item in p_folder.iterdir():
+            if item.name != ".git":
+                print(item.name)
+
+        name=input("Which file do you want to delete: ")
+        p = p_folder / name
         if p.exists() and p.is_file():
             p.unlink()
             print("file removed successful")
